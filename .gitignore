@@ -1,0 +1,24 @@
+# 构建产物
+target/
+
+# 依赖目录（前端将来使用）
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# 日志
+logs/
+*.log
+
+# 上传文件（头像等）
+uploads/
+
+# 含密码的本地配置，不提交
+src/main/resources/application-local.yml
+application-local.yml
+
+# IDE 与系统文件
+.idea/
+*.iml
+.DS_Store
+.screenshots/

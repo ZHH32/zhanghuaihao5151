@@ -1,0 +1,116 @@
+-- 校园点餐系统 · 数据库初始化脚本（MySQL 8）
+-- 用法：mysql -uroot -p < db/init.sql
+CREATE DATABASE IF NOT EXISTS campus_meal DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE campus_meal;
+
+DROP TABLE IF EXISTS `review`;
+DROP TABLE IF EXISTS `order_item`;
+DROP TABLE IF EXISTS `orders`;
+DROP TABLE IF EXISTS `product`;
+DROP TABLE IF EXISTS `banner`;
+DROP TABLE IF EXISTS `user`;
+
+-- 用户表：顾客 USER / 商家 ADMIN
+CREATE TABLE `user` (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  username    VARCHAR(20) NOT NULL COMMENT '用户名，唯一',
+  password    VARCHAR(64) NOT NULL COMMENT '密码，MD5 摘要存储，不存明文',
+  role        VARCHAR(10) NOT NULL COMMENT 'USER 顾客 / ADMIN 商家',
+  nickname    VARCHAR(20) NULL COMMENT '昵称',
+  create_time DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
+  UNIQUE KEY uk_user_username (username)
+) COMMENT '用户表';
+
+-- 轮播图表
+CREATE TABLE `banner` (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  title       VARCHAR(50)  NOT NULL COMMENT '标题',
+  image_url   VARCHAR(255) NOT NULL COMMENT '图片地址',
+  link_url    BIGINT       NULL COMMENT '点击跳转的菜品 id',
+  sort        INT          NOT NULL DEFAULT 0 COMMENT '排序值，小的在前',
+  status      VARCHAR(10)  NOT NULL DEFAULT 'SHOW' COMMENT 'SHOW 显示 / HIDE 隐藏',
+  create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) COMMENT '轮播图表';
+
+-- 菜品表
+CREATE TABLE `product` (
+  id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(50)   NOT NULL COMMENT '菜品名称',
+  category     VARCHAR(10)   NOT NULL COMMENT '分类：主食/饮品/小食/甜品',
+  price        DECIMAL(10,2) NOT NULL COMMENT '单价（元）',
+  stock        INT           NOT NULL DEFAULT 0 COMMENT '库存（今日限量）',
+  image_url    VARCHAR(255)  NULL COMMENT '图片地址',
+  description  VARCHAR(500)  NULL COMMENT '描述',
+  status       VARCHAR(10)   NOT NULL DEFAULT 'ON' COMMENT 'ON 上架 / OFF 下架',
+  create_time  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_time  DATETIME      NULL COMMENT '更新时间',
+  INDEX idx_product_status (status),
+  INDEX idx_product_category (category)
+) COMMENT '菜品表';
+
+-- 订单表
+CREATE TABLE `orders` (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_no    VARCHAR(32)   NOT NULL COMMENT '订单号',
+  user_id     BIGINT        NOT NULL COMMENT '下单顾客 id',
+  total_price DECIMAL(10,2) NOT NULL COMMENT '总价（服务端按价格快照计算）',
+  eat_type    VARCHAR(10)   NOT NULL COMMENT 'DINE 堂食 / TAKE 打包',
+  remark      VARCHAR(100)  NULL COMMENT '备注',
+  status      VARCHAR(10)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING 待接单 / ACCEPTED 已接单 / DONE 已完成',
+  create_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '下单时间',
+  update_time DATETIME      NULL COMMENT '更新时间',
+  UNIQUE KEY uk_order_no (order_no),
+  INDEX idx_order_user (user_id),
+  INDEX idx_order_status (status)
+) COMMENT '订单表';
+
+-- 订单明细表：下单时菜品名称与价格快照
+CREATE TABLE `order_item` (
+  id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_id     BIGINT        NOT NULL COMMENT '订单 id',
+  product_id   BIGINT        NOT NULL COMMENT '菜品 id',
+  product_name VARCHAR(50)   NOT NULL COMMENT '菜品名称快照',
+  price        DECIMAL(10,2) NOT NULL COMMENT '单价快照',
+  quantity     INT           NOT NULL COMMENT '数量',
+  INDEX idx_item_order (order_id)
+) COMMENT '订单明细表';
+
+-- 评价表：一单一评（order_id 唯一）
+CREATE TABLE `review` (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_id    BIGINT      NOT NULL COMMENT '订单 id',
+  user_id     BIGINT      NOT NULL COMMENT '评价人 id',
+  product_id  BIGINT      NULL COMMENT '被评菜品，取订单首个菜品',
+  rating      TINYINT     NOT NULL COMMENT '评分 1~5',
+  content     VARCHAR(200) NOT NULL COMMENT '评价内容',
+  create_time DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评价时间',
+  UNIQUE KEY uk_review_order (order_id),
+  INDEX idx_review_product (product_id)
+) COMMENT '评价表';
+
+-- ============ 种子数据 ============
+-- 示例账号密码均为 123456，此处存的是其 MD5 摘要（32 位小写）：
+INSERT INTO `user` (id, username, password, role, nickname) VALUES
+  (1, 'admin', 'e10adc3949ba59abbe56e057f20f883e', 'ADMIN', '食光餐厅'),
+  (2, 'user1',  'e10adc3949ba59abbe56e057f20f883e', 'USER',  '小明');
+
+INSERT INTO `product` (id, name, category, price, stock, description, status, create_time) VALUES
+  (1001, '红烧牛肉面',     '主食', 15.00, 100, '浓汤牛腩，手擀面，每日限量。', 'ON', '2026-12-01 09:00:00'),
+  (1002, '鸡腿饭',         '主食', 16.00,  80, '大块炸鸡腿配米饭，附赠例汤。', 'ON', '2026-12-01 09:01:00'),
+  (1003, '抹茶拿铁',       '饮品', 12.00,  60, '现磨抹茶与鲜奶，微糖。',       'ON', '2026-12-01 09:02:00'),
+  (1004, '冰美式咖啡',     '饮品', 10.00,  60, '双份浓缩加冰，提神醒脑。',     'ON', '2026-12-01 09:03:00'),
+  (1005, '炸鸡翅（3 只）', '小食',  9.00,  50, '外酥里嫩，现点现炸。',         'ON', '2026-12-01 09:04:00'),
+  (1006, '薯条',           '小食',  6.00,  50, '金黄酥脆，蘸番茄酱。',         'ON', '2026-12-01 09:05:00'),
+  (1007, '提拉米苏',       '甜品', 13.00,  30, '经典意式甜品，马斯卡彭芝士。', 'ON', '2026-12-01 09:06:00'),
+  (1008, '芒果布丁',       '甜品',  8.00,  30, '新鲜芒果果肉，入口即化。',     'ON', '2026-12-01 09:07:00');
+
+INSERT INTO `banner` (id, title, image_url, link_url, sort, status) VALUES
+  (1, '新品上市：抹茶拿铁', '/files/seed/banner-1.png', 1003, 1, 'SHOW'),
+  (2, '午餐特价：鸡腿饭',   '/files/seed/banner-2.png', 1002, 2, 'SHOW'),
+  (3, '甜品第二份半价',     '/files/seed/banner-3.png', 1007, 3, 'SHOW');
+
+-- 让自增 id 从种子数据之后继续
+ALTER TABLE `user` AUTO_INCREMENT = 1000;
+ALTER TABLE `product` AUTO_INCREMENT = 2000;
+ALTER TABLE `orders` AUTO_INCREMENT = 5000;
+ALTER TABLE `review` AUTO_INCREMENT = 6000;
