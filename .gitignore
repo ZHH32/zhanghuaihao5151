@@ -6,6 +6,9 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 
+# 含密码的 IDE 配置不入库
+.trae/mcp.json
+
 # 日志
 logs/
 *.log
