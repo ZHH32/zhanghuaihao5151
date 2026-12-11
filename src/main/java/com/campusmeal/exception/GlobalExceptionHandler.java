@@ -60,6 +60,13 @@ public class GlobalExceptionHandler {
         return Result.error(404, "资源不存在");
     }
 
+    /** 浏览器请求不存在的静态资源（如 favicon.ico）：安静返回 404，不刷异常堆栈 */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public Result<Object> handleNoResource(org.springframework.web.servlet.resource.NoResourceFoundException e) {
+        log.debug("静态资源不存在：{}", e.getResourcePath());
+        return Result.error(404, "资源不存在");
+    }
+
     /** 未捕获的系统异常 */
     @ExceptionHandler(Exception.class)
     public Result<Object> handleOther(Exception e) {
