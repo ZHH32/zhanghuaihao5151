@@ -1,0 +1,207 @@
+{
+  "info": {
+    "name": "校园食光点餐系统",
+    "_postman_id": "campusmeal-515-collection",
+    "description": "《Web架构技术》大作业接口测试集合。使用步骤：\n1. 先启动后端（IDE 运行 CampusMealApplication）\n2. 在 Environments 里把 base_url 改成 http://localhost:8080（默认已填）\n3. 先运行「认证」里的顾客登录和商家登录，令牌会自动保存\n4. 再按顺序运行其余请求，需要登录的接口会自动带上 Bearer 令牌",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "认证",
+      "item": [
+        {
+          "name": "顾客登录 user1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.code === 0 && r.data && r.data.token) {",
+                  "  pm.collectionVariables.set('token', r.data.token);",
+                  "  pm.test('登录成功且令牌已自动保存', () => pm.expect(r.code).to.equal(0));",
+                  "} else {",
+                  "  pm.test('登录失败：' + r.message, () => pm.expect(r.code).to.equal(0));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"user1\",\"password\":\"123456\"}" },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "商家登录 admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.code === 0 && r.data && r.data.token) {",
+                  "  pm.collectionVariables.set('adminToken', r.data.token);",
+                  "  pm.test('商家登录成功且令牌已自动保存', () => pm.expect(r.code).to.equal(0));",
+                  "} else {",
+                  "  pm.test('商家登录失败：' + r.message, () => pm.expect(r.code).to.equal(0));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"123456\"}" },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "注册新用户",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"postman01\",\"password\":\"123456\",\"confirmPassword\":\"123456\",\"nickname\":\"邮递员\"}" },
+            "url": "{{base_url}}/api/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "游客浏览（无需登录）",
+      "item": [
+        { "name": "轮播图列表", "request": { "method": "GET", "url": "{{base_url}}/api/banners" } },
+        {
+          "name": "菜品列表（搜索+筛选+分页）",
+          "request": { "method": "GET", "url": "{{base_url}}/api/products?page=1&size=8&keyword=牛肉&category=&sort=priceAsc" }
+        },
+        { "name": "菜品详情", "request": { "method": "GET", "url": "{{base_url}}/api/products/1001" } },
+        { "name": "菜品评价列表", "request": { "method": "GET", "url": "{{base_url}}/api/products/1001/reviews" } }
+      ]
+    },
+    {
+      "name": "顾客（user1 令牌）",
+      "item": [
+        {
+          "name": "下单（服务端快照计价）",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"items\":[{\"productId\":1001,\"quantity\":2},{\"productId\":1007,\"quantity\":1}],\"eatType\":\"TAKEOUT\",\"remark\":\"不要香菜\"}" },
+            "url": "{{base_url}}/api/orders"
+          }
+        },
+        { "name": "我的订单", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/api/orders?page=1&size=10" } },
+        { "name": "确认取餐", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/api/orders/2000/confirm" } },
+        {
+          "name": "评价已取餐订单",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"orderId\":2000,\"rating\":5,\"content\":\"面条很劲道，汤头浓郁\"}" },
+            "url": "{{base_url}}/api/reviews"
+          }
+        }
+      ]
+    },
+    {
+      "name": "商家管理（admin 令牌）",
+      "item": [
+        { "name": "菜品管理列表（含下架）", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{base_url}}/api/admin/products?page=1&size=10" } },
+        {
+          "name": "发布新菜品",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"菠萝咕咾肉\",\"category\":\"热菜\",\"price\":22.5,\"stock\":60,\"description\":\"酸甜开胃\",\"imageUrl\":\"/files/seed/dish-1003.jpg\"}" },
+            "url": "{{base_url}}/api/admin/products"
+          }
+        },
+        {
+          "name": "修改菜品（改价验证缓存删除）",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"红烧牛肉面\",\"category\":\"面食\",\"price\":16,\"stock\":100,\"description\":\"午餐特价进行中\",\"imageUrl\":\"/files/seed/dish-1001.jpg\"}" },
+            "url": "{{base_url}}/api/admin/products/1001"
+          }
+        },
+        { "name": "下架菜品", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{base_url}}/api/admin/products/1008/status?status=OFF" } },
+        {
+          "name": "新增轮播图",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"title\":\"新品上市：菠萝咕咾肉\",\"imageUrl\":\"/files/seed/banner-1.jpg\",\"linkUrl\":2001,\"sort\":4,\"status\":\"SHOW\"}" },
+            "url": "{{base_url}}/api/admin/banners"
+          }
+        },
+        { "name": "订单管理列表", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{base_url}}/api/admin/orders?page=1&size=10" } },
+        { "name": "商家接单", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{base_url}}/api/admin/orders/2000/accept" } },
+        {
+          "name": "上传图片（表单选本地 PNG/JPG）",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }] },
+            "url": "{{base_url}}/api/admin/upload"
+          }
+        }
+      ]
+    },
+    {
+      "name": "安全验证（预期失败场景）",
+      "item": [
+        { "name": "无令牌访问管理接口 → 预期 code=401", "request": { "method": "GET", "url": "{{base_url}}/api/admin/orders?page=1&size=10" } },
+        {
+          "name": "顾客调用商家接口 → 预期 code=403",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/api/admin/products?page=1&size=10" }
+        },
+        {
+          "name": "错误密码登录 → 预期 code=400",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"user1\",\"password\":\"wrong\"}" },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "参数校验失败 → 预期 code=400",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"a\",\"password\":\"1\",\"confirmPassword\":\"2\"}" },
+            "url": "{{base_url}}/api/auth/register"
+          }
+        },
+        { "name": "下架菜品游客访问 → 预期 code=404", "request": { "method": "GET", "url": "{{base_url}}/api/products/1008" } }
+      ]
+    }
+  ]
+}
