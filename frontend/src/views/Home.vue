@@ -33,7 +33,7 @@
         <div class="name">{{ p.name }}</div>
         <div class="cat">{{ p.category }} · 剩余 {{ p.stock }} 份</div>
         <div class="row">
-          <span class="price">¥{{ p.price }}</span>
+          <span class="price">{{ p.price }}</span>
           <button class="btn sm" @click.stop="add(p)">加入购物车</button>
         </div>
       </div>
@@ -114,30 +114,46 @@ onUnmounted(() => clearInterval(timer))
 </script>
 
 <style scoped>
-.banner { position: relative; padding: 0; overflow: hidden; height: 260px; margin-bottom: 16px; }
-.banner img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
-.banner-title { position: absolute; left: 20px; bottom: 40px; color: #fff; font-size: 22px; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
-.dots { position: absolute; bottom: 14px; left: 20px; display: flex; gap: 8px; }
-.dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.5); cursor: pointer; }
+.banner { position: relative; padding: 0; overflow: hidden; height: 300px; margin-bottom: 18px; border-radius: 20px; }
+.banner img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; transition: transform .5s; }
+.banner img:hover { transform: scale(1.02); }
+.banner::after {
+  content: ''; position: absolute; inset: auto 0 0 0; height: 90px;
+  background: linear-gradient(transparent, rgba(30, 15, 5, .55)); pointer-events: none;
+}
+.banner-title {
+  position: absolute; left: 22px; bottom: 44px; z-index: 1;
+  color: #fff; font-size: 20px; font-weight: 700; letter-spacing: 1px;
+  background: rgba(240, 81, 44, .82); padding: 6px 18px; border-radius: 999px;
+  backdrop-filter: blur(4px); cursor: pointer;
+}
+.dots { position: absolute; bottom: 16px; right: 20px; z-index: 1; display: flex; gap: 8px; }
+.dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.5); cursor: pointer; transition: transform .15s; }
+.dots span:hover { transform: scale(1.2); }
 .dots span.active { background: #fff; }
 .banner .card { padding: 0; }
 
-.toolbar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; padding: 14px 16px; }
 .toolbar .search { flex: 1; }
 .toolbar select, .toolbar input { width: auto; min-width: 140px; }
 
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-.dish { padding: 0; overflow: hidden; cursor: pointer; transition: transform .15s; }
-.dish:hover { transform: translateY(-3px); }
-.img-box { height: 140px; background: #f0f1f3; }
-.img-box img { width: 100%; height: 100%; object-fit: cover; }
-.img-ph { height: 100%; display: flex; align-items: center; justify-content: center; color: #b9bec8; font-size: 26px; font-weight: 700; }
-.info { padding: 12px; }
-.name { font-weight: 600; margin-bottom: 4px; }
-.cat { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.dish {
+  padding: 0; overflow: hidden; cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.dish:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.img-box { height: 170px; background: #f5f1ea; overflow: hidden; }
+.img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.dish:hover .img-box img { transform: scale(1.06); }
+.img-ph { height: 100%; display: flex; align-items: center; justify-content: center; color: #c9c2b6; font-size: 26px; font-weight: 700; }
+.info { padding: 13px 14px 15px; }
+.name { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
+.cat { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 .row { display: flex; justify-content: space-between; align-items: center; }
-.price { color: var(--primary); font-weight: 700; font-size: 17px; }
+.price { color: var(--primary-deep); font-weight: 800; font-size: 18px; }
+.price::before { content: '¥'; font-size: 13px; margin-right: 1px; }
 
-.pager { display: flex; gap: 14px; align-items: center; justify-content: center; margin-top: 20px; color: var(--muted); font-size: 13px; }
+.pager { display: flex; gap: 14px; align-items: center; justify-content: center; margin-top: 24px; color: var(--muted); font-size: 13px; }
 </style>

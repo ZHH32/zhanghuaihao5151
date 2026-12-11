@@ -59,7 +59,7 @@ function add() {
 <style scoped>
 .detail { padding: 20px; }
 .top { display: flex; gap: 24px; }
-.img-box { width: 320px; height: 240px; border-radius: 12px; overflow: hidden; background: #f0f1f3; flex-shrink: 0; }
+.img-box { width: 320px; height: 260px; border-radius: 14px; overflow: hidden; background: #f5f1ea; flex-shrink: 0; box-shadow: var(--shadow-sm); }
 .img-box img { width: 100%; height: 100%; object-fit: cover; }
 .img-ph { height: 100%; display: flex; align-items: center; justify-content: center; color: #b9bec8; font-size: 40px; font-weight: 700; }
 .side { flex: 1; }
@@ -67,7 +67,7 @@ function add() {
 .cat { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
 .desc { color: #555; line-height: 1.7; margin-bottom: 18px; }
 .price-row { display: flex; align-items: center; gap: 18px; }
-.price { color: var(--primary); font-size: 26px; font-weight: 800; }
+.price { color: var(--primary-deep); font-size: 26px; font-weight: 800; }
 .qty { display: flex; align-items: center; gap: 10px; }
 .qty-num { min-width: 24px; text-align: center; font-weight: 600; }
 

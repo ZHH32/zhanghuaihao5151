@@ -42,12 +42,21 @@ function logout() {
 </script>
 
 <style scoped>
-.nav { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-.nav-inner { max-width: 1080px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; gap: 24px; }
-.logo { font-size: 18px; font-weight: 800; color: var(--primary); text-decoration: none; }
-.links { display: flex; gap: 18px; flex: 1; }
-.links a { color: var(--text); text-decoration: none; font-size: 14px; padding: 4px 2px; }
-.links a.router-link-active { color: var(--primary); font-weight: 600; }
+.nav {
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.nav-inner { max-width: 1080px; margin: 0 auto; padding: 0 16px; height: 60px; display: flex; align-items: center; gap: 24px; }
+.logo { font-size: 19px; font-weight: 800; color: var(--primary-deep); text-decoration: none; letter-spacing: 1px; }
+.links { display: flex; gap: 6px; flex: 1; }
+.links a {
+  color: var(--text); text-decoration: none; font-size: 14px;
+  padding: 7px 14px; border-radius: 999px; transition: background .15s, color .15s;
+}
+.links a:hover { background: #fff2e8; color: var(--primary-deep); }
+.links a.router-link-active { color: var(--primary-deep); background: #fff2e8; font-weight: 600; }
 .user-box { display: flex; align-items: center; gap: 10px; }
-.who { font-size: 14px; color: var(--muted); }
+.who { font-size: 14px; color: var(--muted); font-weight: 500; }
 </style>
