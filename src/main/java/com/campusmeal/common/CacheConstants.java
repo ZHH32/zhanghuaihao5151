@@ -18,4 +18,10 @@ public class CacheConstants {
 
     /** 菜品列表：campusmeal:product:list:{keyword}:{category}:{sort}:{page}:{size} */
     public static final String PRODUCT_LIST_PREFIX = "campusmeal:product:list:";
+
+    /** 全站热销榜：campusmeal:recommend:hot:{limit} */
+    public static final String RECOMMEND_HOT_PREFIX = "campusmeal:recommend:hot:";
+
+    /** 个性化推荐：campusmeal:recommend:user:{userId}:{limit} */
+    public static final String RECOMMEND_USER_PREFIX = "campusmeal:recommend:user:";
 }

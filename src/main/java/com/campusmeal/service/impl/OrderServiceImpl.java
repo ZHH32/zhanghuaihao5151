@@ -2,6 +2,7 @@ package com.campusmeal.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.campusmeal.common.CacheConstants;
 import com.campusmeal.common.LoginUser;
 import com.campusmeal.common.PageVO;
 import com.campusmeal.exception.BusinessException;
@@ -196,7 +197,9 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private void evictProductCaches() {
-        redisUtil.deleteByPattern("campusmeal:product:list:*");
-        redisUtil.deleteByPattern("campusmeal:product:*");
+        redisUtil.deleteByPattern(CacheConstants.PRODUCT_LIST_PREFIX + "*");
+        redisUtil.deleteByPattern(CacheConstants.PRODUCT_DETAIL_PREFIX + "*");
+        redisUtil.deleteByPattern(CacheConstants.RECOMMEND_HOT_PREFIX + "*");
+        redisUtil.deleteByPattern(CacheConstants.RECOMMEND_USER_PREFIX + "*");
     }
 }

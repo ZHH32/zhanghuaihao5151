@@ -1,33 +1,46 @@
-// 登录状态：token 与用户信息存 localStorage，供各页面与路由守卫读取
+// 登录状态：响应式对象 + localStorage 持久化
+import { reactive, watch } from 'vue'
+
 const TOKEN_KEY = 'campus_meal_token'
 const USER_KEY = 'campus_meal_user'
 
-function loadUser() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_KEY)) || null
-  } catch {
-    return null
-  }
+function readUser() {
+  try { return JSON.parse(localStorage.getItem(USER_KEY)) || null } catch { return null }
 }
 
+// reactive 对象，界面直接绑定就会响应式更新
+const state = reactive({
+  token: localStorage.getItem(TOKEN_KEY) || '',
+  user: readUser()
+})
+
+// 任何变化都写回 localStorage（深度监听 user 变化）
+watch(
+  () => ({ token: state.token, user: state.user }),
+  (v) => {
+    if (v.token) {
+      localStorage.setItem(TOKEN_KEY, v.token)
+      localStorage.setItem(USER_KEY, JSON.stringify(v.user))
+    } else {
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(USER_KEY)
+    }
+  },
+  { deep: true }
+)
+
 export const auth = {
-  get token() {
-    return localStorage.getItem(TOKEN_KEY) || ''
-  },
-  get user() {
-    return loadUser()
-  },
-  get role() {
-    return loadUser()?.role || ''
-  },
-  get nickname() {
-    return loadUser()?.nickname || ''
-  },
+  get token() { return state.token },
+  get user() { return state.user },
+  get role() { return state.user?.role || '' },
+  get nickname() { return state.user?.nickname || state.user?.username || '' },
   save(token, user) {
-    localStorage.setItem(TOKEN_KEY, token)
-    localStorage.setItem(USER_KEY, JSON.stringify(user))
+    state.token = token
+    state.user = user
   },
   logout() {
+    state.token = ''
+    state.user = null
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
   }

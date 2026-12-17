@@ -2,7 +2,7 @@
   <div v-if="dish" class="detail card">
     <div class="top">
       <div class="img-box">
-        <img v-if="dish.imageUrl" :src="dish.imageUrl" :alt="dish.name" />
+        <img v-if="dish.imageUrl" :src="withImageVersion(dish.imageUrl)" :alt="dish.name" />
         <div v-else class="img-ph">{{ dish.category }}</div>
       </div>
       <div class="side">
@@ -17,6 +17,20 @@
             <button class="btn sm plain" @click="qty = Math.min(dish.stock, qty + 1)">＋</button>
           </div>
           <button class="btn" @click="add">加入购物车</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="similar.length" class="similar">
+      <div class="sim-head">
+        <h2>🍽️ 同类推荐</h2>
+        <span>和「{{ dish.name }}」同属{{ dish.category }}，换个口味试试</span>
+      </div>
+      <div class="sim-list">
+        <div v-for="s in similar" :key="s.id" class="sim-item" @click="$router.push(`/dishes/${s.id}`)">
+          <img :src="withImageVersion(s.imageUrl)" :alt="s.name" />
+          <div class="sim-name">{{ s.name }}</div>
+          <div class="sim-price">¥{{ s.price }}</div>
         </div>
       </div>
     </div>
@@ -37,17 +51,21 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { apiProductDetail, apiProductReviews } from '../api'
+import { apiProductDetail, apiProductReviews, apiProducts } from '../api'
 import { cart } from '../stores/cart'
+import { withImageVersion } from '../utils/image'
 
 const route = useRoute()
 const dish = ref(null)
 const qty = ref(1)
 const reviews = ref({ records: [], total: 0 })
+const similar = ref([])
 
 onMounted(async () => {
   dish.value = await apiProductDetail(route.params.id)
   reviews.value = await apiProductReviews(route.params.id, { page: 1, size: 10 })
+  const data = await apiProducts({ category: dish.value.category, sort: 'newest', page: 1, size: 8 })
+  similar.value = data.records.filter(p => p.id !== dish.value.id).slice(0, 3)
 })
 
 function add() {
@@ -70,6 +88,18 @@ function add() {
 .price { color: var(--primary-deep); font-size: 26px; font-weight: 800; }
 .qty { display: flex; align-items: center; gap: 10px; }
 .qty-num { min-width: 24px; text-align: center; font-weight: 600; }
+
+.similar { margin-top: 28px; padding: 16px; border: 1px dashed #ffd6bf; border-radius: 14px; background: #fffaf6; }
+.sim-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.sim-head h2 { font-size: 17px; }
+.sim-head span { font-size: 12px; color: var(--muted); }
+.sim-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sim-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; cursor: pointer; transition: transform .18s, border-color .18s; }
+.sim-item:hover { transform: translateY(-2px); border-color: var(--primary); }
+.sim-item img { width: 100%; height: 96px; object-fit: cover; border-radius: 9px; background: #f5f1ea; }
+.sim-name { font-size: 13.5px; font-weight: 700; margin-top: 8px; }
+.sim-price { font-size: 13px; color: var(--primary-deep); font-weight: 700; margin-top: 3px; }
+@media (max-width: 760px) { .sim-list { grid-template-columns: 1fr 1fr; } }
 
 .rv-title { font-size: 17px; margin: 28px 0 12px; }
 .review { border-top: 1px solid var(--border); padding: 12px 0; }

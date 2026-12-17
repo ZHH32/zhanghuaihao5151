@@ -5,8 +5,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * Web 配置：注册登录拦截器、映射上传文件访问路径 /files/**。
@@ -42,7 +45,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // 访问 /files/2026/12/09/xxx.png 时读取上传目录里的文件
+        // must-revalidate：浏览器必须在使用缓存前跟服务器确认文件没变，图片更新后立刻生效
         registry.addResourceHandler("/files/**")
-                .addResourceLocations("file:" + uploadPath);
+                .addResourceLocations("file:" + uploadPath)
+                .setCacheControl(CacheControl.maxAge(10, TimeUnit.SECONDS).cachePublic().mustRevalidate());
     }
 }

@@ -6,7 +6,7 @@
       <tbody>
         <tr v-for="p in list.records" :key="p.id">
           <td>{{ p.id }}</td>
-          <td><img v-if="p.imageUrl" :src="p.imageUrl" class="thumb" /><span v-else class="thumb-ph">无图</span></td>
+          <td><img v-if="p.imageUrl" :src="withImageVersion(p.imageUrl)" class="thumb" /><span v-else class="thumb-ph">无图</span></td>
           <td>{{ p.name }}</td>
           <td>{{ p.category }}</td>
           <td>¥{{ p.price }}</td>
@@ -42,7 +42,7 @@
       <div class="field"><label>描述</label><textarea v-model="form.description" rows="3" /></div>
       <div class="field"><label>图片（PNG/JPG，不超过 2MB）</label>
         <input type="file" accept=".png,.jpg,.jpeg" @change="onFile" />
-        <img v-if="form.imageUrl" :src="form.imageUrl" class="thumb" style="margin-top:8px" />
+        <img v-if="form.imageUrl" :src="form.imageUrl + '?v=' + (form.id || Date.now())" class="thumb" style="margin-top:8px" />
       </div>
       <button class="btn" :disabled="saving" @click="save">保 存</button>
       <div class="error-msg" v-if="error">{{ error }}</div>
@@ -53,6 +53,7 @@
 <script setup>
 import { onMounted, ref, reactive } from 'vue'
 import { apiAdminProducts, apiAdminCreateProduct, apiAdminUpdateProduct, apiAdminProductStatus, apiAdminUpload } from '../../api'
+import { withImageVersion } from '../../utils/image'
 
 const list = ref({ records: [], total: 0, pages: 0 })
 const page = ref(1)

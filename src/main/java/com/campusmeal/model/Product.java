@@ -1,6 +1,7 @@
 package com.campusmeal.model;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -36,4 +37,8 @@ public class Product {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    /** 聚合查询得到的销量，不是 product 表字段 */
+    @TableField(exist = false)
+    private Long sales;
 }

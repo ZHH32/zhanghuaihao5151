@@ -25,3 +25,9 @@ application-local.yml
 *.iml
 .DS_Store
 .screenshots/
+
+# 根目录临时依赖（sharp 图片处理工具，非项目文件）
+/package.json
+/package-lock.json
+/backend-start.log
+/backend-start.err.log

@@ -94,15 +94,32 @@ INSERT INTO `user` (id, username, password, role, nickname) VALUES
   (1, 'admin', 'e10adc3949ba59abbe56e057f20f883e', 'ADMIN', '食光餐厅'),
   (2, 'user1',  'e10adc3949ba59abbe56e057f20f883e', 'USER',  '小明');
 
-INSERT INTO `product` (id, name, category, price, stock, description, image_url, status, create_time) VALUES
-  (1001, '红烧牛肉面',     '主食', 15.00, 100, '浓汤牛腩，手擀面，每日限量。', '/files/seed/dish-1001.jpg', 'ON', '2026-12-01 09:00:00'),
-  (1002, '鸡腿饭',         '主食', 16.00,  80, '大块炸鸡腿配米饭，附赠例汤。', '/files/seed/dish-1002.jpg', 'ON', '2026-12-01 09:01:00'),
-  (1003, '抹茶拿铁',       '饮品', 12.00,  60, '现磨抹茶与鲜奶，微糖。',       '/files/seed/dish-1003.jpg', 'ON', '2026-12-01 09:02:00'),
-  (1004, '冰美式咖啡',     '饮品', 10.00,  60, '双份浓缩加冰，提神醒脑。',     '/files/seed/dish-1004.jpg', 'ON', '2026-12-01 09:03:00'),
-  (1005, '炸鸡翅（3 只）', '小食',  9.00,  50, '外酥里嫩，现点现炸。',         '/files/seed/dish-1005.jpg', 'ON', '2026-12-01 09:04:00'),
-  (1006, '薯条',           '小食',  6.00,  50, '金黄酥脆，蘸番茄酱。',         '/files/seed/dish-1006.jpg', 'ON', '2026-12-01 09:05:00'),
-  (1007, '提拉米苏',       '甜品', 13.00,  30, '经典意式甜品，马斯卡彭芝士。', '/files/seed/dish-1007.jpg', 'ON', '2026-12-01 09:06:00'),
-  (1008, '芒果布丁',       '甜品',  8.00,  30, '新鲜芒果果肉，入口即化。',     '/files/seed/dish-1008.jpg', 'ON', '2026-12-01 09:07:00');
+INSERT INTO `product` (id, name, category, price, stock, description, image_url, status, create_time, update_time) VALUES
+  (1001, '红烧牛肉面',     '主食', 15.00, 100, '浓汤牛腩，手擀面，每日限量。', '/files/seed/dish-1001.jpg', 'ON', '2026-12-01 09:00:00', '2026-12-16 00:00:00'),
+  (1002, '鸡腿饭',         '主食', 16.00,  80, '大块炸鸡腿配米饭，附赠例汤。', '/files/seed/dish-1002.jpg', 'ON', '2026-12-01 09:01:00', '2026-12-16 00:00:00'),
+  (1003, '抹茶拿铁',       '饮品', 12.00,  60, '现磨抹茶与鲜奶，微糖。',       '/files/seed/dish-1003.jpg', 'ON', '2026-12-01 09:02:00', '2026-12-16 00:00:00'),
+  (1004, '冰美式咖啡',     '饮品', 10.00,  60, '双份浓缩加冰，提神醒脑。',     '/files/seed/dish-1004.jpg', 'ON', '2026-12-01 09:03:00', '2026-12-16 00:00:00'),
+  (1005, '炸鸡翅（3 只）', '小食',  9.00,  50, '外酥里嫩，现点现炸。',         '/files/seed/dish-1005.jpg', 'ON', '2026-12-01 09:04:00', '2026-12-16 00:00:00'),
+  (1006, '香辣鸡米花',     '小食', 11.00,  50, '香辣酥脆鸡米花，配番茄蘸酱。', '/files/seed/dish-1006.jpg', 'ON', '2026-12-01 09:05:00', '2026-12-16 00:00:00'),
+  (1007, '杨枝甘露',       '甜品', 12.00,  30, '芒果西米露配西柚，清甜爽口。', '/files/seed/dish-1007.jpg', 'ON', '2026-12-01 09:06:00', '2026-12-16 00:00:00'),
+  (1008, '巧克力布朗尼',   '甜品', 11.00,  30, '浓郁巧克力布朗尼，松软湿润。', '/files/seed/dish-1008.jpg', 'ON', '2026-12-01 09:07:00', '2026-12-16 00:00:00');
+
+-- 演示订单：让热销榜、个性化推荐和订单时间轴导入后就有数据可展示
+INSERT INTO `orders` (id, order_no, user_id, total_price, eat_type, remark, status, create_time, update_time) VALUES
+  (5001, 'CMDEMO202612150001', 2, 42.00, 'DINE', '演示订单：Completed', 'DONE', '2026-12-15 12:10:00', '2026-12-15 12:40:00'),
+  (5002, 'CMDEMO202612160001', 2, 55.00, 'TAKE', '演示订单：待确认取餐', 'ACCEPTED', '2026-12-16 12:20:00', '2026-12-16 12:25:00'),
+  (5003, 'CMDEMO202612150002', 2, 33.00, 'DINE', '演示订单：待评价', 'DONE', '2026-12-15 18:30:00', '2026-12-15 18:55:00');
+
+INSERT INTO `order_item` (id, order_id, product_id, product_name, price, quantity) VALUES
+  (7001, 5001, 1001, '红烧牛肉面', 15.00, 2),
+  (7002, 5001, 1003, '抹茶拿铁', 12.00, 1),
+  (7003, 5002, 1006, '香辣鸡米花', 11.00, 3),
+  (7004, 5002, 1008, '巧克力布朗尼', 11.00, 2),
+  (7005, 5003, 1007, '杨枝甘露', 12.00, 2),
+  (7006, 5003, 1005, '炸鸡翅（3 只）', 9.00, 1);
+
+INSERT INTO `review` (id, order_id, user_id, product_id, rating, content, create_time) VALUES
+  (6001, 5001, 2, 1001, 5, '演示评价：牛肉面汤头很浓，推荐！', '2026-12-15 13:00:00');
 
 INSERT INTO `banner` (id, title, image_url, link_url, sort, status) VALUES
   (1, '今日推荐：红烧牛肉面', '/files/seed/banner-1.jpg', 1001, 1, 'SHOW'),
@@ -112,5 +129,6 @@ INSERT INTO `banner` (id, title, image_url, link_url, sort, status) VALUES
 -- 让自增 id 从种子数据之后继续
 ALTER TABLE `user` AUTO_INCREMENT = 1000;
 ALTER TABLE `product` AUTO_INCREMENT = 2000;
-ALTER TABLE `orders` AUTO_INCREMENT = 5000;
-ALTER TABLE `review` AUTO_INCREMENT = 6000;
+ALTER TABLE `orders` AUTO_INCREMENT = 5010;
+ALTER TABLE `order_item` AUTO_INCREMENT = 7010;
+ALTER TABLE `review` AUTO_INCREMENT = 6010;

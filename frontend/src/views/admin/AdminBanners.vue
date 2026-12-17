@@ -6,7 +6,7 @@
       <tbody>
         <tr v-for="b in banners" :key="b.id">
           <td>{{ b.id }}</td>
-          <td><img :src="b.imageUrl" class="thumb" /></td>
+          <td><img :src="withImageVersion(b.imageUrl)" class="thumb" /></td>
           <td>{{ b.title }}</td>
           <td>{{ b.linkUrl || '—' }}</td>
           <td>{{ b.sort }}</td>
@@ -26,7 +26,7 @@
       <div class="field"><label>标题</label><input v-model="form.title" /></div>
       <div class="field"><label>图片（PNG/JPG，不超过 2MB）</label>
         <input type="file" accept=".png,.jpg,.jpeg" @change="onFile" />
-        <img v-if="form.imageUrl" :src="form.imageUrl" class="preview" style="margin-top:8px" />
+        <img v-if="form.imageUrl" :src="form.imageUrl + '?v=' + (form.id || Date.now())" class="preview" style="margin-top:8px" />
       </div>
       <div class="field"><label>跳转菜品 ID（可空）</label><input v-model="form.linkUrl" type="number" /></div>
       <div class="field"><label>排序（小的在前）</label><input v-model="form.sort" type="number" /></div>
@@ -42,6 +42,7 @@
 <script setup>
 import { onMounted, ref, reactive } from 'vue'
 import { apiAdminBanners, apiAdminCreateBanner, apiAdminUpdateBanner, apiAdminDeleteBanner, apiAdminUpload } from '../../api'
+import { withImageVersion } from '../../utils/image'
 
 const banners = ref([])
 const show = ref(false)

@@ -44,6 +44,12 @@ jwt:
   secret: campus-meal-jwt-secret-key-2026-0123456789
   expiration: 86400000
 
+# Swagger UI：默认折叠所有接口，隐藏底部多余的 Models 列表
+springdoc:
+  swagger-ui:
+    doc-expansion: none
+    default-models-expand-depth: -1
+
 # 日志：业务日志写文件（UTF-8）；mapper 级别 debug 用于核对 SQL（缓存验证要看它）
 logging:
   file:

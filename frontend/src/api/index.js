@@ -36,11 +36,13 @@ export const apiBanners = () => http.get('/api/banners')
 export const apiProducts = (params) => http.get('/api/products', { params })
 export const apiProductDetail = (id) => http.get(`/api/products/${id}`)
 export const apiProductReviews = (id, params) => http.get(`/api/products/${id}/reviews`, { params })
+export const apiHotProducts = (limit = 4) => http.get('/api/products/hot', { params: { limit } })
 
 // ---------- 顾客 ----------
 export const apiCreateOrder = (data) => http.post('/api/orders', data)
 export const apiMyOrders = (params) => http.get('/api/orders', { params })
 export const apiConfirmOrder = (id) => http.put(`/api/orders/${id}/confirm`)
+export const apiRecommendProducts = (limit = 4) => http.get('/api/orders/recommend', { params: { limit } })
 export const apiReview = (data) => http.post('/api/reviews', data)
 
 // ---------- 商家 ----------

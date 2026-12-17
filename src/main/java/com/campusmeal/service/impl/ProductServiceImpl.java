@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /** 菜品业务：游客浏览（缓存），商家管理（变更后删缓存） */
 @Slf4j
@@ -121,7 +122,53 @@ public class ProductServiceImpl implements ProductService {
         log.info("菜品状态变更：productId={}, status={}", id, status);
     }
 
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<ProductListVO> hot(int limit) {
+        int n = normalizeLimit(limit);
+        String key = CacheConstants.RECOMMEND_HOT_PREFIX + n;
+        Object cached = redisUtil.get(key);
+        if (cached != null) {
+            return (List<ProductListVO>) cached;
+        }
+        List<Product> products = productMapper.selectHot(n);
+        if (products.isEmpty()) {
+            products = latestProducts(n);
+        }
+        List<ProductListVO> list = products.stream().map(this::toListVO).toList();
+        redisUtil.set(key, list, CacheConstants.TTL_SECONDS);
+        return list;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<ProductListVO> recommend(Long userId, int limit) {
+        int n = normalizeLimit(limit);
+        String key = CacheConstants.RECOMMEND_USER_PREFIX + userId + ":" + n;
+        Object cached = redisUtil.get(key);
+        if (cached != null) {
+            return (List<ProductListVO>) cached;
+        }
+        List<Product> products = productMapper.selectRecommendedByUser(userId, n);
+        List<ProductListVO> list = products.isEmpty()
+                ? hot(n)
+                : products.stream().map(this::toListVO).toList();
+        redisUtil.set(key, list, CacheConstants.TTL_SECONDS);
+        return list;
+    }
+
     // ---------- 私有方法 ----------
+
+    private int normalizeLimit(int limit) {
+        return limit <= 0 || limit > 20 ? 4 : limit;
+    }
+
+    private List<Product> latestProducts(int limit) {
+        return productMapper.selectList(new LambdaQueryWrapper<Product>()
+                .eq(Product::getStatus, "ON")
+                .orderByDesc(Product::getCreateTime)
+                .last("LIMIT " + limit));
+    }
 
     private Product requireProduct(Long id) {
         Product product = productMapper.selectById(id);
@@ -144,11 +191,14 @@ public class ProductServiceImpl implements ProductService {
     private void evictProductCaches(Long productId) {
         redisUtil.delete(CacheConstants.PRODUCT_DETAIL_PREFIX + productId);
         redisUtil.deleteByPattern(CacheConstants.PRODUCT_LIST_PREFIX + "*");
+        redisUtil.deleteByPattern(CacheConstants.RECOMMEND_HOT_PREFIX + "*");
+        redisUtil.deleteByPattern(CacheConstants.RECOMMEND_USER_PREFIX + "*");
     }
 
     private ProductListVO toListVO(Product product) {
         return new ProductListVO(product.getId(), product.getName(), product.getCategory(),
-                product.getPrice(), product.getStock(), product.getImageUrl(), product.getStatus());
+                product.getPrice(), product.getStock(), product.getImageUrl(), product.getStatus(),
+                product.getSales() == null ? 0L : product.getSales());
     }
 
     private ProductDetailVO toDetailVO(Product product) {

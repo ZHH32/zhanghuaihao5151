@@ -16,6 +16,8 @@ import com.campusmeal.service.BannerService;
 import com.campusmeal.service.OrderService;
 import com.campusmeal.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -43,7 +45,8 @@ import java.util.Map;
 
 /** 商家管理接口：全部需要 ADMIN 角色 */
 @Slf4j
-@Tag(name = "商家管理")
+@Tag(name = "商家管理", description = "菜品增删改查、上下架、轮播图管理、接单、图片上传。需要 ADMIN 角色")
+@SecurityRequirement(name = "Authorization")
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
@@ -62,33 +65,39 @@ public class AdminController {
 
     // ---------- 菜品管理 ----------
 
-    @Operation(summary = "菜品列表（含下架）")
+    @Operation(summary = "菜品列表（含下架）", description = "商家后台专用，包含 status=ON 和 OFF 的全部菜品")
     @GetMapping("/products")
     public Result<PageVO<ProductListVO>> products(
-            @RequestParam(defaultValue = "1") long page,
-            @RequestParam(defaultValue = "10") long size) {
+            @Parameter(description = "页码") @RequestParam(defaultValue = "1") long page,
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") long size) {
         requireAdmin();
         return Result.success(productService.adminList(page, size));
     }
 
-    @Operation(summary = "新增菜品")
+    @Operation(summary = "新增菜品", description = "发布新菜品，默认上架 (ON)")
     @PostMapping("/products")
-    public Result<ProductDetailVO> createProduct(@Valid @RequestBody ProductDTO dto) {
+    public Result<ProductDetailVO> createProduct(
+            @Parameter(description = "菜品信息：名称、分类、价格、库存、图片、描述")
+            @Valid @RequestBody ProductDTO dto) {
         requireAdmin();
         return Result.success("发布成功", productService.create(dto));
     }
 
-    @Operation(summary = "修改菜品")
+    @Operation(summary = "修改菜品", description = "按菜品 id 修改，字段未传的不改")
     @PutMapping("/products/{id}")
-    public Result<Void> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDTO dto) {
+    public Result<Void> updateProduct(
+            @Parameter(description = "菜品 id（种子数据可用 1001~1008）", required = true, example = "1001") @PathVariable Long id,
+            @Valid @RequestBody ProductDTO dto) {
         requireAdmin();
         productService.update(id, dto);
         return Result.success("修改成功", null);
     }
 
-    @Operation(summary = "菜品上架/下架：status=ON 或 OFF")
+    @Operation(summary = "菜品上架/下架", description = "status=ON 上架，status=OFF 下架。下架后游客端不再显示")
     @PutMapping("/products/{id}/status")
-    public Result<IdStatusVO> changeProductStatus(@PathVariable Long id, @RequestParam String status) {
+    public Result<IdStatusVO> changeProductStatus(
+            @Parameter(description = "菜品 id（种子数据可用 1001~1008）", required = true, example = "1001") @PathVariable Long id,
+            @Parameter(description = "目标状态：ON 或 OFF", required = true, example = "OFF") @RequestParam String status) {
         requireAdmin();
         productService.changeStatus(id, status);
         return Result.success(status.equals("ON") ? "已上架" : "已下架", new IdStatusVO(id, status));
@@ -96,23 +105,26 @@ public class AdminController {
 
     // ---------- 轮播图管理 ----------
 
-    @Operation(summary = "轮播图列表（全部）")
+    @Operation(summary = "轮播图列表（全部）", description = "包含 SHOW 和 HIDE 状态，供商家管理页面使用")
     @GetMapping("/banners")
     public Result<java.util.List<BannerVO>> banners() {
         requireAdmin();
         return Result.success(bannerService.adminList());
     }
 
-    @Operation(summary = "新增轮播图")
+    @Operation(summary = "新增轮播图", description = "title 标题、imageUrl 图片、linkUrl 跳转菜品 id（可选）、sort 排序、status SHOW/HIDE")
     @PostMapping("/banners")
-    public Result<BannerVO> createBanner(@Valid @RequestBody BannerDTO dto) {
+    public Result<BannerVO> createBanner(
+            @Valid @RequestBody BannerDTO dto) {
         requireAdmin();
         return Result.success("新增成功", bannerService.create(dto));
     }
 
     @Operation(summary = "修改轮播图")
     @PutMapping("/banners/{id}")
-    public Result<Void> updateBanner(@PathVariable Long id, @Valid @RequestBody BannerDTO dto) {
+    public Result<Void> updateBanner(
+            @Parameter(description = "轮播图 id（种子数据可用 1~3）", required = true, example = "1") @PathVariable Long id,
+            @Valid @RequestBody BannerDTO dto) {
         requireAdmin();
         bannerService.update(id, dto);
         return Result.success("修改成功", null);
@@ -120,7 +132,8 @@ public class AdminController {
 
     @Operation(summary = "删除轮播图")
     @DeleteMapping("/banners/{id}")
-    public Result<Void> deleteBanner(@PathVariable Long id) {
+    public Result<Void> deleteBanner(
+            @Parameter(description = "轮播图 id（种子数据可用 1~3）", required = true, example = "1") @PathVariable Long id) {
         requireAdmin();
         bannerService.delete(id);
         return Result.success("删除成功", null);
@@ -128,19 +141,21 @@ public class AdminController {
 
     // ---------- 订单管理 ----------
 
-    @Operation(summary = "全部订单，可按状态筛选 PENDING/ACCEPTED/DONE")
+    @Operation(summary = "全部订单", description = "商家查看所有订单，可按状态筛选 PENDING/ACCEPTED/DONE")
     @GetMapping("/orders")
     public Result<PageVO<OrderVO>> orders(
+            @Parameter(description = "筛选状态：PENDING 待接单 / ACCEPTED 已接单 / DONE 已完成（可选）")
             @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "1") long page,
-            @RequestParam(defaultValue = "10") long size) {
+            @Parameter(description = "页码") @RequestParam(defaultValue = "1") long page,
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") long size) {
         requireAdmin();
         return Result.success(orderService.adminList(status, page, size));
     }
 
-    @Operation(summary = "接单")
+    @Operation(summary = "接单", description = "把订单从 PENDING 改为 ACCEPTED，表示商家已接单")
     @PutMapping("/orders/{id}/accept")
-    public Result<IdStatusVO> acceptOrder(@PathVariable Long id) {
+    public Result<IdStatusVO> acceptOrder(
+            @Parameter(description = "订单 id（下单接口返回的 data.id）", required = true, example = "5000") @PathVariable Long id) {
         requireAdmin();
         orderService.accept(id);
         return Result.success("已接单", new IdStatusVO(id, "ACCEPTED"));
@@ -148,9 +163,11 @@ public class AdminController {
 
     // ---------- 图片上传 ----------
 
-    @Operation(summary = "上传图片（PNG/JPG，不超过 2MB），返回可访问地址")
+    @Operation(summary = "上传图片", description = "PNG/JPG，不超过 2MB。返回可访问地址 `/files/2026/12/09/img-xxxx.jpg`")
     @PostMapping("/upload")
-    public Result<Map<String, String>> upload(@RequestParam("file") MultipartFile file) {
+    public Result<Map<String, String>> upload(
+            @Parameter(description = "图片文件，multipart/form-data", required = true)
+            @RequestParam("file") MultipartFile file) {
         requireAdmin();
         if (file == null || file.isEmpty()) {
             throw new BusinessException(400, "请选择要上传的图片文件");

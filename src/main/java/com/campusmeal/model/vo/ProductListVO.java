@@ -18,4 +18,6 @@ public class ProductListVO {
     private Integer stock;
     private String imageUrl;
     private String status;
+    /** 聚合查询得到的已售份数，普通列表为 0 */
+    private Long sales;
 }
